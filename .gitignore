@@ -1,0 +1,8 @@
+# Custos e preços reais: nunca versionar
+dados.js
+*.xls
+*.xlsx
+*.csv
+
+.DS_Store
+Thumbs.db

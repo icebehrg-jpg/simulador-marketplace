@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canais de venda - iFood e Rappi</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/hanken-grotesk@5.3.1/index.css">
+<style>
+/* ---------- Tema (sobrescreve variáveis do Bootstrap) ---------- */
+:root{
+  --petrol:#1f5f96; --petrol-2:#2b75b3; --ground:#f4f6f9; --line:#e0e5eb; --ink:#26313d; --mute:#5f6c7a;
+  --sky-1:#f1f7fc; --sky-2:#e1effa; --sky-3:#bcdcf3; --sky-4:#5fa8dc;
+  --lock:#566371; --lock-bg:#edf0f4; --ok:#3a8fd0; --ifood:#d5132a; --rappi:#f26a1b;
+  --bs-body-font-family:"Hanken Grotesk Variable","Hanken Grotesk",system-ui,"Segoe UI",Arial,sans-serif;
+  --bs-body-font-size:.875rem; --bs-body-color:var(--ink); --bs-border-color:var(--line);
+  --bs-border-radius:.3rem; --bs-link-color-rgb:43,117,179;
+}
+html,body{height:100%}
+body{display:flex;flex-direction:column;overflow:hidden;background:var(--ground);font-variant-numeric:tabular-nums}
+.btn{--bs-btn-font-size:.875rem}
+.btn-primary{--bs-btn-bg:var(--petrol-2);--bs-btn-border-color:var(--petrol-2);--bs-btn-hover-bg:var(--petrol);--bs-btn-hover-border-color:var(--petrol);--bs-btn-active-bg:var(--petrol);--bs-btn-disabled-bg:#a9c4da;--bs-btn-disabled-border-color:#a9c4da}
+.btn-line{--bs-btn-bg:#fff;--bs-btn-border-color:#cfd6de;--bs-btn-hover-bg:#f1f7fc;--bs-btn-hover-border-color:var(--petrol-2);--bs-btn-active-bg:#e1effa;--bs-btn-active-border-color:var(--petrol-2);--bs-btn-disabled-bg:#fff}
+.form-check-input:checked,.form-check-input[type=checkbox]:indeterminate{background-color:var(--petrol-2);border-color:var(--petrol-2)}
+.form-check-input{border-color:#a5b0bc;cursor:pointer;margin:0}
+.form-control:focus,.form-select:focus,.form-check-input:focus{border-color:var(--petrol-2);box-shadow:0 0 0 .18rem rgba(95,168,220,.35)}
+:is(button,a):focus-visible{outline:2px solid var(--petrol-2);outline-offset:1px}
+.lg{height:1.35rem;max-width:4.5rem;object-fit:contain;vertical-align:middle}.tree-hd .lg{height:1.15rem;max-width:3.3rem}.btn .lg,.g th .lg{height:1.05rem}
+.lgp{height:2.4rem;border:1px solid var(--line);border-radius:.3rem;display:grid;place-items:center;margin-bottom:.4rem}
+.mute{color:var(--mute)} .small{font-size:.8125rem!important}
+.dot{display:inline-block;width:.6rem;height:.6rem;border-radius:2px;margin-right:.4rem}
+.c0 .dot,.dot.c0{background:var(--ifood)} .c1 .dot,.dot.c1{background:var(--rappi)}
+
+/* ---------- Barra superior ---------- */
+.top{background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.5rem;padding:.55rem 1rem;flex:none}
+.top h1{font-size:1.2rem;font-weight:600;margin:0;white-space:nowrap}
+.top .btn-t{color:var(--ink);border:1px solid transparent;background:transparent}
+.top .btn-t:hover:not(:disabled){background:var(--sky-2)} .top .btn-t:disabled{color:#a5b0bc;border-color:transparent}
+.top .btn-save{background:var(--petrol-2);color:#fff;font-weight:600;border:1px solid var(--petrol-2)}
+.top .btn-save:hover{background:var(--petrol)} .top .btn-save:disabled{background:var(--lock-bg);color:var(--mute);border-color:transparent;opacity:1}
+
+/* ---------- Situação por canal ---------- */
+.chs{display:grid;grid-template-columns:1fr 1fr;background:#fff;border-bottom:1px solid var(--line);flex:none}
+.ch{padding:.6rem 1rem .65rem} .ch+.ch{border-left:1px solid var(--line)}
+.ch header{display:flex;align-items:baseline;gap:.75rem;margin-bottom:.35rem}
+.ch h2{font-size:1rem;font-weight:600;margin:0}
+.bar{display:flex;height:.5rem;background:#e6eaef;border-radius:2px;overflow:hidden;margin-bottom:.35rem}
+.bar i{display:block;transition:width .25s} .bar .on{background:var(--ok)} .bar .lk{background:#8e9baa} .bar .nc{background:#c9d1da} .bar .fr{background:#bcdcf3}
+.kp{display:flex;flex-wrap:wrap;gap:0 1.1rem}
+.kp button{border:0;background:none;padding:.1rem 0;color:var(--mute);font-size:.8125rem}
+.kp button:hover{text-decoration:underline;color:var(--ink)}
+.kp b{color:var(--ink);font-weight:600;margin-right:.25rem} .kp .sq{display:inline-block;width:.55rem;height:.55rem;margin-right:.3rem;border-radius:1px}
+
+/* ---------- Corpo: árvore e grade ---------- */
+.work{flex:1;display:flex;min-height:0}
+.form-control,.form-select{font-size:.875rem}
+.side{width:var(--sw,420px);background:#fff!important;display:flex;flex-direction:column;flex:none;min-height:0;border-right:1px solid var(--line)}
+.grip{position:absolute;top:0;bottom:0;right:-4px;width:8px;cursor:col-resize;z-index:6;touch-action:none}
+.grip:hover,.grip:focus-visible,.grip.go{background:linear-gradient(90deg,transparent 3px,var(--sky-4) 3px 5px,transparent 5px);outline:0}
+.side-h{padding:.75rem .75rem .6rem;display:grid;gap:.55rem}
+.find{position:relative}.find>i{position:absolute;left:.75rem;top:50%;translate:0 -50%;color:var(--mute)}
+.find input{padding-left:2.2rem;background:var(--ground);border-color:transparent;border-radius:.5rem;height:2.4rem}.find input:focus{background:#fff}
+.seg{display:flex;background:var(--ground);border-radius:.5rem;padding:3px;flex:1}
+.seg button{flex:1;border:0;background:none;border-radius:.35rem;padding:.22rem .3rem;color:var(--mute);font-size:.8125rem;white-space:nowrap}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(38,49,61,.16)}
+.tr-g{display:grid;grid-template-columns:minmax(0,1fr) 3.6rem 3.6rem;align-items:center}
+.tree-hd{padding:.3rem .5rem .3rem 1rem;font-size:.8125rem;color:var(--mute);text-align:center;border-top:1px solid var(--line)}
+.tree-hd span:first-child{text-align:left}.tree-hd .dot{margin-right:.25rem;width:.5rem;height:.5rem}
+.tall{padding:0 .5rem .3rem;border-bottom:1px solid var(--line)}
+.tree{overflow:auto;flex:1;padding:.35rem .5rem 1rem;scrollbar-width:thin;scrollbar-color:#cfd6de transparent}
+.nd{border-radius:.5rem;position:relative}
+.nd:hover{background:var(--sky-1)} .nd.cur,.nd.cur:hover{background:var(--sky-2)}
+.nd .nm{display:flex;align-items:center;gap:.15rem;min-width:0}
+.nd .tg{border:0;background:none;width:1.6rem;height:2rem;flex:none;color:var(--mute);padding:0;border-radius:.35rem;font-size:.8rem}
+.nd .tg:hover{background:var(--sky-3);color:var(--ink)}
+.nd .tg i{display:inline-block;transition:transform .15s} .nd .tg.op i{transform:rotate(90deg)}
+.nd .lb{border:0;background:none;text-align:left;padding:.38rem .2rem;flex:1;min-width:0;color:inherit;display:flex;align-items:center;gap:.6rem;border-radius:.35rem;line-height:1.25}
+.nd .lb>span:last-child{min-width:0}
+.nd .tx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nd .su{display:block;font-size:.78rem;color:var(--mute);font-weight:400;margin-top:.05rem}
+.ico{width:2.1rem;height:2.1rem;border-radius:.5rem;background:var(--sky-2);color:var(--petrol-2);display:grid;place-items:center;flex:none;font-size:1.05rem;overflow:hidden}
+.cur .ico,.op0 .ico{background:var(--sky-3);color:var(--petrol)}
+.nd.l0 .tx,.nd.all .tx{font-weight:600} .nd.all .lb{padding-left:.55rem}
+.l2 .ico{background:#fff;border:1px solid var(--line);color:#aab4bf;font-size:.9rem}.l2 .ico img{width:100%;height:100%;object-fit:contain}
+.l2 .tx{font-size:.84rem;display:block}
+/* departamento aberto fica preso no topo; as linhas-guia mostram o nível */
+.grp>.l0{z-index:3}.grp.o>.l0{position:sticky;top:-.35rem;background:#fff;border-radius:0 0 .5rem .5rem}.grp.o>.l0:hover{background:var(--sky-1)}.grp.o>.l0.cur{background:var(--sky-2)}
+.kids{margin-left:.8rem;padding-left:.45rem;border-left:1px solid var(--line)} .kids .kids{margin-left:.75rem;border-left-color:var(--sky-3)}
+.grp+.grp{margin-top:1px}.grp.o{margin-bottom:.5rem}
+.nd mark{background:var(--sky-3);color:inherit;padding:0;border-radius:2px}
+.nd .more{border:0;background:none;color:var(--mute);width:1.8rem;height:1.8rem;border-radius:.35rem;flex:none;opacity:0;padding:0}
+.nd:hover .more,.nd:focus-within .more,.nd.cur .more,.more.act{opacity:1} .nd .more:hover,.more.act{background:var(--sky-3);color:var(--ink)}
+@media(hover:none){.nd .more{opacity:1}}
+.ck{display:grid;justify-items:center;align-content:center;gap:.28rem;align-self:stretch;min-height:2.3rem;border-radius:.4rem;cursor:pointer}
+.ck:hover{background:var(--sky-3)} .ck.no,.ck.no:hover{cursor:default;background:none}
+.ck .form-check-input{width:1.2rem;height:1.2rem;border-radius:.3rem} .ck.no .form-check-input{display:none}
+.cov{width:1.9rem;height:3px;border-radius:2px;background:#e0e5eb;overflow:hidden}.cov b{display:block;height:100%;background:var(--ok);transition:width .2s}
+.lkb{border:0;background:var(--lock-bg);color:var(--lock);width:1.6rem;height:1.6rem;border-radius:.35rem;font-size:.8rem;padding:0;display:none} .ck.no .lkb{display:block}.ck.no .cov{display:none} .lkb:hover{background:var(--sky-3);color:var(--petrol)}
+.form-check-input:disabled{opacity:1;background-color:#eef1f4;border-color:#d2d8df;cursor:not-allowed}
+.tmsg{padding:.5rem .75rem;color:var(--mute);font-size:.8125rem}
+#menu{position:fixed;z-index:1060;display:block;min-width:270px;box-shadow:0 8px 24px rgba(38,49,61,.16);border-color:var(--line);border-radius:.6rem;padding:.35rem}
+#menu[hidden]{display:none} #menu .dropdown-item{font-size:.875rem;border-radius:.35rem;padding:.45rem .6rem;display:flex;gap:.6rem}#menu .dropdown-item:is(:hover,:focus){background:var(--sky-2);color:var(--ink)}#menu .dropdown-item:disabled{color:#a5b0bc}#menu i{color:var(--petrol-2)}#menu :disabled i{color:inherit}
+#menu h6{padding:.35rem .6rem;margin:0;font-size:.8125rem;color:var(--mute);font-weight:500}
+@media(min-width:992px){.side{position:relative}.noside .side{display:none}}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column;background:#fff}
+.tools{padding:.6rem .9rem .65rem;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.crumb{display:flex;align-items:baseline;gap:.4rem;font-size:1rem;font-weight:600;flex:1 1 100%;min-width:0;flex-wrap:wrap}
+.crumb button{border:0;background:none;padding:0;color:var(--petrol-2);font-weight:500} .crumb button:hover{text-decoration:underline}
+.fchip{border:1px solid var(--sky-3)!important;background:var(--sky-2)!important;border-radius:1rem;padding:.1rem .65rem!important;font-size:.8125rem;margin-left:.4rem}
+.bulk{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;padding:.45rem .9rem;background:#eaf4fc;border-bottom:1px solid #cfe4f5}
+.gridw{flex:1;overflow:auto;min-height:0}
+table.g{width:100%;border-collapse:separate;border-spacing:0;min-width:960px}
+.g th{position:sticky;background:#f7f9fb;z-index:3;font-weight:500;color:var(--mute);font-size:.8125rem;padding:.3rem .4rem;border-bottom:1px solid var(--line);white-space:nowrap}
+.g :is(td,th):first-child{padding-left:.9rem} .g :is(td,th):last-child{padding-right:.9rem}
+.g thead tr:first-child th{top:0;height:1.8rem} .g thead tr:nth-child(2) th{top:1.8rem;height:2rem}
+.g th.chh{color:var(--ink);font-weight:600;text-align:left}
+.g th button{border:0;background:none;padding:0;color:inherit;font-weight:500} .g th button:hover{color:var(--ink)}
+.g td{padding:.45rem .4rem;border-bottom:1px solid #ebeef2;vertical-align:middle}
+.g tbody tr:hover td{background:#f8fbfe} .g tr.sel td{background:#eef6fc}
+.g .b{border-left:1px solid var(--line)} .num{text-align:right;white-space:nowrap}
+.ph{width:46px;height:46px;border:1px solid var(--line);border-radius:3px;background:#fff;display:grid;place-items:center;color:#aab4bf;overflow:hidden;padding:0;font-size:1.1rem}
+.ph img{width:100%;height:100%;object-fit:contain}
+.g .pn{min-width:210px;line-height:1.35}
+.g tr.hit td{background:var(--sky-2)}
+.tag{font-size:.75rem;border:1px solid #cfd6de;border-radius:3px;padding:0 .3rem;color:var(--mute);white-space:nowrap}
+.form-switch{padding:0;min-height:0;display:grid;justify-items:center;gap:.1rem}
+.form-switch .form-check-input{width:2.2rem;height:1.2rem;margin:0}
+.form-switch .form-check-input:checked{background-color:var(--ok);border-color:var(--ok)}
+.lki{color:var(--lock);font-size:.75rem;line-height:1}
+.pr{width:5.7rem;text-align:right;padding:.2rem .45rem;font-size:.875rem}
+.pr.lock{border-color:#b9c3ce;background:var(--lock-bg)} .pr.chg{border-color:var(--petrol-2);font-weight:600}
+.sb{height:1.25rem;margin-top:.15rem;font-size:.75rem;color:var(--mute);white-space:nowrap}
+.sb button{border:0;background:none;padding:0;color:var(--petrol-2);font-weight:600;text-decoration:underline} .sb .rv{color:var(--petrol-2);font-weight:500}
+.mk{font-weight:600;white-space:nowrap} .mk.lo{color:var(--lock)} .mk.hi{color:var(--petrol-2)} .mk small{display:block;font-weight:400;font-size:.75rem;color:var(--mute)}
+.pend{box-shadow:inset 3px 0 0 var(--petrol-2)}
+.foot{display:flex;align-items:center;gap:.75rem;padding:.45rem .9rem;border-top:1px solid var(--line);background:#f7f9fb;flex-wrap:wrap}
+.empty{padding:3rem 1rem;text-align:center;color:var(--mute)}
+
+/* ---------- Avisos e conferência ---------- */
+.toast{--bs-toast-bg:#26313d;--bs-toast-color:#fff;--bs-toast-border-color:transparent;--bs-toast-max-width:420px}
+.toast .btn-link{color:#a8d4f3;padding:0 .3rem;font-weight:600;white-space:nowrap}
+#saveList{max-height:46vh;overflow:auto}
+@media(max-width:991.98px){.side{width:min(420px,94vw)!important;--bs-offcanvas-width:min(420px,94vw)}.grip{display:none}.chs{grid-template-columns:1fr 1fr}.ch{padding:.5rem .75rem}}
+@media(max-width:700px){body{overflow:auto;height:auto}.work{min-height:85vh}.main{height:92vh}.chs{grid-template-columns:1fr}.ch+.ch{border-left:0;border-top:1px solid var(--line)}.top{flex-wrap:wrap}.form-control,.form-select,.pr{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <button class="btn btn-t" id="bSide" title="Mostrar ou ocultar a árvore" aria-label="Mostrar ou ocultar a árvore"><i class="bi bi-layout-sidebar"></i></button>
+  <h1 class="me-auto">Canais de venda</h1>
+  <button class="btn btn-t" id="undo" title="Desfazer (Ctrl+Z)" aria-label="Desfazer"><i class="bi bi-arrow-counterclockwise"></i></button>
+  <button class="btn btn-t" id="redo" title="Refazer (Ctrl+Y)" aria-label="Refazer"><i class="bi bi-arrow-clockwise"></i></button>
+  <button class="btn btn-t" id="bHist" title="Histórico" aria-label="Histórico"><i class="bi bi-clock-history"></i></button>
+  <button class="btn btn-t" id="bPar"><i class="bi bi-sliders"></i><span class="d-none d-md-inline ms-1">Parâmetros</span></button>
+  <button class="btn btn-t" id="discard">Descartar</button>
+  <button class="btn btn-save" id="bSave">Salvar alterações</button>
+</div>
+
+<section class="chs" id="chs" aria-label="Situação por canal"></section>
+
+<div class="work">
+  <aside class="side offcanvas-lg offcanvas-start" id="side" tabindex="-1" aria-label="Árvore de produtos">
+    <div class="side-h">
+      <div class="d-flex gap-2">
+        <div class="find flex-grow-1"><i class="bi bi-search"></i><input class="form-control" id="tq" type="search" placeholder="Departamento, linha ou produto" aria-label="Buscar na árvore"></div>
+        <button class="btn btn-line d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#side" aria-label="Fechar"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="d-flex gap-2 align-items-center">
+        <div class="seg" id="seg" role="group" aria-label="Mostrar na árvore"><button data-f="all" aria-pressed="true">Todos</button><button data-f="on" aria-pressed="false">Com ativos</button><button data-f="lk" aria-pressed="false">Com bloqueio</button></div>
+        <button class="btn btn-t btn-sm" id="collapse" title="Recolher tudo" aria-label="Recolher tudo"><i class="bi bi-arrows-collapse"></i></button>
+      </div>
+    </div>
+    <div class="tr-g tree-hd"><span>Vender em</span><span data-cht="0"></span><span data-cht="1"></span></div>
+    <div class="tall" id="tall"></div>
+    <div class="tree" id="tree" role="tree" aria-label="Departamentos"></div>
+    <div class="grip" id="grip" tabindex="0" role="separator" aria-orientation="vertical" aria-label="Largura da árvore" title="Arraste para ajustar a largura"></div>
+  </aside>
+
+  <main class="main">
+    <div class="tools">
+      <div class="crumb" id="crumb"></div>
+      <div class="input-group" style="flex:1 1 240px;max-width:420px">
+        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+        <input class="form-control" id="q" type="search" placeholder="Código, descrição ou fabricante" aria-label="Buscar produto">
+      </div>
+      <select class="form-select" id="fab" style="flex:0 1 190px" aria-label="Fabricante"></select>
+      <button class="btn btn-line" id="clr" hidden>Limpar filtros</button>
+      <button class="btn btn-line ms-auto" id="csv"><i class="bi bi-download me-1"></i>Exportar CSV</button>
+    </div>
+    <div class="bulk" id="bulk" hidden>
+      <strong id="bn"></strong><button class="btn btn-link btn-sm p-0" id="bAll"></button>
+      <span class="vr mx-1"></span>
+      <button class="btn btn-line btn-sm" data-bk="on0">Ativar no <span data-cht="0"></span></button>
+      <button class="btn btn-line btn-sm" data-bk="on1">Ativar no <span data-cht="1"></span></button>
+      <button class="btn btn-line btn-sm" data-bk="on2">Ativar nos dois</button>
+      <div class="dropdown"><button class="btn btn-line btn-sm dropdown-toggle" data-bs-toggle="dropdown">Desativar</button>
+        <ul class="dropdown-menu"><li><button class="dropdown-item" data-bk="off0">No iFood</button></li><li><button class="dropdown-item" data-bk="off1">No Rappi</button></li><li><button class="dropdown-item" data-bk="off2">Nos dois</button></li></ul></div>
+      <button class="btn btn-primary btn-sm" id="bPrice"><i class="bi bi-tag me-1"></i>Alterar preços</button>
+      <button class="btn btn-link btn-sm ms-auto" id="bClr">Limpar seleção</button>
+    </div>
+    <div class="gridw" id="gw">
+      <table class="g"><thead id="th"></thead><tbody id="tb"></tbody></table>
+      <div class="empty" id="empty" hidden><p>Nenhum produto com esses filtros.</p><button class="btn btn-line" id="clr2">Limpar filtros</button></div>
+    </div>
+    <div class="foot">
+      <span id="info"></span><button class="btn btn-link btn-sm p-0" id="stale" hidden></button>
+      <div class="ms-auto d-flex align-items-center gap-2">
+        <select class="form-select form-select-sm w-auto" id="ps" aria-label="Itens por página"><option>50</option><option>100</option><option>200</option></select>
+        <button class="btn btn-line btn-sm" id="pv" aria-label="Página anterior"><i class="bi bi-chevron-left"></i></button>
+        <span id="pg"></span>
+        <button class="btn btn-line btn-sm" id="nx" aria-label="Próxima página"><i class="bi bi-chevron-right"></i></button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="offcanvas offcanvas-end" id="hist" tabindex="-1" aria-label="Histórico"><div class="offcanvas-header"><h2 class="offcanvas-title fs-6 fw-semibold">Histórico</h2><button class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fechar"></button></div><div class="offcanvas-body pt-0" id="hb"></div></div>
+
+<!-- Parâmetros -->
+<div class="modal fade" id="mPar" tabindex="-1"><div class="modal-dialog"><form class="modal-content" id="fPar">
+  <div class="modal-header"><h2 class="modal-title fs-5">Parâmetros dos canais</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+  <div class="modal-body"><div class="row g-3">
+    <div class="col-4"><label class="form-label" for="p0">Taxa iFood (%)</label><input class="form-control" id="p0" inputmode="decimal" required></div>
+    <div class="col-4"><label class="form-label" for="p1">Taxa Rappi (%)</label><input class="form-control" id="p1" inputmode="decimal" required></div>
+    <div class="col-4"><label class="form-label" for="pm">Mínimo (%)</label><input class="form-control" id="pm" inputmode="decimal" required></div>
+    <div class="col-12"><label class="form-label" for="pb">Como calcular o mkup final</label><select class="form-select" id="pb"><option value="c">Markup sobre o custo: (preço − taxa − custo) ÷ custo</option><option value="v">Margem sobre a venda: (preço − taxa − custo) ÷ preço</option></select></div>
+    <div class="col-12"><label class="form-label" for="pa">Arredondamento do preço sugerido</label><select class="form-select" id="pa"><option value="90">Final ,90 (abaixo de R$ 10, final 9)</option><option value="0">Centavo exato</option></select></div>
+    <div class="col-6"><label class="form-label" for="lg0">Logo iFood</label><div class="lgp" data-cht="0"></div><input class="form-control form-control-sm" type="file" id="lg0" data-lg="0" accept=".svg,.png,.webp,.jpg,.jpeg"></div>
+    <div class="col-6"><label class="form-label" for="lg1">Logo Rappi</label><div class="lgp" data-cht="1"></div><input class="form-control form-control-sm" type="file" id="lg1" data-lg="1" accept=".svg,.png,.webp,.jpg,.jpeg"></div>
+    <div class="col-12"><div class="alert alert-light border mb-0" id="pImp"></div></div>
+  </div></div>
+  <div class="modal-footer"><button type="button" class="btn btn-line" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary">Aplicar parâmetros</button></div>
+</form></div></div>
+
+<!-- Alterar preços em massa -->
+<div class="modal fade" id="mPr" tabindex="-1"><div class="modal-dialog"><form class="modal-content" id="fPr">
+  <div class="modal-header"><h2 class="modal-title fs-5" id="prT"></h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+  <div class="modal-body">
+    <label class="form-label" for="rc">Canal</label><select class="form-select mb-3" id="rc"><option value="2">iFood e Rappi</option><option value="0">iFood</option><option value="1">Rappi</option></select>
+    <label class="form-label" for="rm">Regra de preço</label><select class="form-select mb-3" id="rm"><option value="min">Subir os bloqueados até o mínimo</option><option value="pct">Variação % sobre o preço de loja</option><option value="alvo">Atingir um mkup final de</option><option value="loja">Voltar ao preço de loja</option></select>
+    <div id="rvw" class="mb-3" hidden><label class="form-label" for="rv">Percentual (%)</label><input class="form-control" id="rv" inputmode="decimal" value="10"></div>
+    <label class="d-flex gap-2 mb-3"><input class="form-check-input" type="checkbox" id="ra"> Ativar os produtos que ficarem liberados</label>
+    <div class="alert alert-light border mb-0" id="rp"></div>
+  </div>
+  <div class="modal-footer"><button type="button" class="btn btn-line" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary" id="rgo">Alterar preços</button></div>
+</form></div></div>
+
+<!-- Conferência antes de salvar -->
+<div class="modal fade" id="mSv" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+  <div class="modal-header"><h2 class="modal-title fs-5">Conferir alterações</h2><button class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+  <div class="modal-body"><p id="svS"></p><div id="saveList"></div></div>
+  <div class="modal-footer"><button class="btn btn-line" data-bs-dismiss="modal">Voltar</button><button class="btn btn-primary" id="svGo">Salvar alterações</button></div>
+</div></div></div>
+
+<!-- Descartar -->
+<div class="modal fade" id="mDs" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-body"><h2 class="fs-5">Descartar alterações?</h2><p class="mb-0" id="dsT"></p></div><div class="modal-footer"><button class="btn btn-line" data-bs-dismiss="modal">Voltar</button><button class="btn btn-danger" id="dsGo">Descartar</button></div></div></div></div>
+
+<div class="dropdown-menu" id="menu" role="menu" hidden></div>
+<div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3 mb-5" id="toasts" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Dados: dados.js tem os produtos reais e fica fora do Git. Sem ele, a tela abre com dados.exemplo.js (fictício). -->
+<script src="dados.js"></script>
+<script>window.DADOS||document.write('<script src="dados.exemplo.js"><\/script>')</script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const P=DADOS.p, N=P.length, DEP=DADOS.dep, LIN=DADOS.lin, FAB=DADOS.fab, ST=DADOS.st;
+const CH=['iFood','Rappi'], KEY='canais-venda-v1';
+const IMG=id=>`https://img.kalunga.com.br/fotosdeprodutos/${id}z.jpg`;
+const [ID,NM,EMB,CU,PV,SS,FB,LN]=[0,1,2,3,4,5,6,7];
+
+/* ---------- Estado ---------- */
+let par={fee:[8,8.5],min:20,base:'c',arr:'90'};
+const mk2=()=>[{on:new Uint8Array(N),pr:new Float64Array(N)},{on:new Uint8Array(N),pr:new Float64Array(N)}]; // pr 0 = preço de loja
+let S=mk2(), SV=mk2();
+let undo=[], redo=[], log=[];
+const sel=new Set(), open=new Set();
+const V={node:'all',q:'',fab:-1,ch:-1,tab:'all',sort:ID,dir:1,page:0,ps:50}; let list=[], cur=-1;
+
+/* ---------- Formatação ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const f2=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fi=n=>n.toLocaleString('pt-BR');
+const pc=n=>f2(Math.floor(n*100+1e-6)/100)+'%';   // arredonda para baixo: 19,999 nunca aparece como 20,00
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const plu=(n,s,p)=>`${fi(n)} ${n===1?s:p}`;
+function num(t){t=String(t).replace(/[R$\s%]/g,'');if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');return /^-?\d*\.?\d+$|^-?\d+\.$/.test(t)?+t:NaN}
+
+/* ---------- Regras de negócio ---------- */
+const price=(i,c)=>S[c].pr[i]||P[i][PV];
+const calc=(cost,p,fee,base)=>{const r=p*(1-fee/100)-cost;return r/(base==='c'?cost:p)*100};
+const mkup=(i,c,p=price(i,c))=>P[i][CU]>0?calc(P[i][CU],p,par.fee[c],par.base):null;
+const ok=(i,c,p)=>{const m=mkup(i,c,p);return m!==null&&m>=par.min-1e-7};
+/* menor preço (com arredondamento) que atinge o mkup alvo */
+function priceFor(i,c,alvo=par.min){
+  const k=P[i][CU],q=1-par.fee[c]/100;if(!(k>0))return null;
+  const d=par.base==='c'?q:q-alvo/100;if(d<=0)return null;
+  let v=Math.ceil((par.base==='c'?k*(1+alvo/100):k)/d*100-1e-6);
+  if(par.arr==='90')v=v<1000?Math.ceil((v-9)/10)*10+9:Math.ceil((v-90)/100)*100+90;
+  return v/100;
+}
+const status=(i,c)=>!(P[i][CU]>0)?'nc':S[c].on[i]?'on':ok(i,c)?'fr':'lk';
+const dirty=(i,c)=>S[c].on[i]!==SV[c].on[i]||S[c].pr[i]!==SV[c].pr[i];
+
+/* ---------- Hierarquia ---------- */
+const byLin=LIN.map(()=>[]), byDep=DEP.map(()=>[]), ALL=P.map((_,i)=>i), HAY=P.map(p=>norm(p[ID]+' '+p[NM]+' '+FAB[p[FB]]));
+P.forEach((p,i)=>{byLin[p[LN]].push(i);byDep[LIN[p[LN]][1]].push(i)});
+const linOf=DEP.map((_,d)=>LIN.map((_,l)=>l).filter(l=>LIN[l][1]===d));
+const items=k=>k==='all'?ALL:k[0]==='d'?byDep[+k.slice(1)]:k[0]==='l'?byLin[+k.slice(1)]:[+k.slice(1)];
+const nodeName=k=>k==='all'?'Todos os departamentos':k[0]==='d'?DEP[+k.slice(1)]:k[0]==='l'?LIN[+k.slice(1)][0]:P[+k.slice(1)][NM];
+let agg={};
+function recount(){
+  const z=()=>[{on:0,fr:0,lk:0,nc:0},{on:0,fr:0,lk:0,nc:0}];agg={all:z()};
+  DEP.forEach((_,d)=>agg['d'+d]=z());LIN.forEach((_,l)=>agg['l'+l]=z());
+  for(let i=0;i<N;i++)for(let c=0;c<2;c++){const s=status(i,c),l=P[i][LN];agg.all[c][s]++;agg['l'+l][c][s]++;agg['d'+LIN[l][1]][c][s]++}
+}
+
+/* ---------- Transações: toda mudança passa por aqui ---------- */
+function commit(chg,label,silent){
+  const op=[];let off=0;
+  for(const x of chg){
+    const s=S[x.c],b=[s.on[x.i],s.pr[x.i]];let on=x.on??b[0],pr=x.pr??b[1];
+    if(pr===P[x.i][PV])pr=0;
+    if(on&&!ok(x.i,x.c,pr||P[x.i][PV])){on=0;if(b[0])off++}
+    if(on!==b[0]||pr!==b[1]){s.on[x.i]=on;s.pr[x.i]=pr;op.push([x.i,x.c,b,[on,pr]])}
+  }
+  if(op.length){undo.push({op,label});if(undo.length>100)undo.shift();redo=[];addLog(label)}
+  refresh();
+  if(!silent||off)toast((silent?'':label+'.')+(off?` ${plu(off,'produto foi desativado','produtos foram desativados')} por ficar abaixo de ${f2(par.min)}%.`:''),op.length>0);
+  return op.length;
+}
+function play(from,to,k){
+  const u=from.pop();if(!u)return;
+  for(const [i,c,b,a] of u.op){const v=k?a:b;S[c].pr[i]=v[1];S[c].on[i]=v[0]&&ok(i,c)?1:0}
+  to.push(u);const t=(k?'Refeito: ':'Desfeito: ')+u.label;addLog(t);refresh();toast(t+'.');
+}
+const doUndo=()=>play(undo,redo,0), doRedo=()=>play(redo,undo,1);
+function addLog(t){log.unshift([Date.now(),t]);log.length=Math.min(log.length,200)}
+function setMany(ids,cs,on,where){
+  const chg=[];let bl=0;
+  for(const i of ids)for(const c of cs){if(on){const s=status(i,c);if(s==='fr')chg.push({i,c,on:1});else if(s!=='on')bl++}else if(S[c].on[i])chg.push({i,c,on:0})}
+  const cn=cs.map(c=>CH[c]).join(' e ');
+  if(!chg.length)return toast(on?(bl?`Nada ativado em ${where}: ${plu(bl,'item está bloqueado','itens estão bloqueados')} no ${cn}.`:`${where} já está ativo no ${cn}.`):`Nada ativo no ${cn} em ${where}.`,false,bl?{ids,cs}:null);
+  commit(chg,`${where}: ${plu(chg.length,on?'ativação':'desativação',on?'ativações':'desativações')} no ${cn}`,true);
+  toast(`${plu(chg.length,on?'ativação':'desativação',on?'ativações':'desativações')} no ${cn}.${bl?` ${plu(bl,'item bloqueado ficou','itens bloqueados ficaram')} de fora.`:''}`,true,bl?{ids,cs}:null);
+}
+
+/* ---------- Avisos ---------- */
+function toast(msg,canUndo,blocked){
+  $$('#toasts .toast').forEach(t=>t.remove());
+  const el=document.createElement('div');el.className='toast';el.setAttribute('role','status');
+  el.innerHTML=`<div class="d-flex align-items-center gap-2 p-3"><span class="me-auto">${esc(msg)}</span>${blocked?'<button class="btn btn-link btn-sm" data-a="b">Ver bloqueados</button>':''}${canUndo?'<button class="btn btn-link btn-sm" data-a="u">Desfazer</button>':''}<button class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Fechar"></button></div>`;
+  el.addEventListener('click',e=>{const a=e.target.dataset.a;if(a==='u')doUndo();if(a==='b'){V.tab='lk';V.ch=blocked.cs.length===1?blocked.cs[0]:-1;query();bootstrap.Offcanvas.getInstance('#side')?.hide();el.remove()}});
+  $('#toasts').append(el);new bootstrap.Toast(el,{delay:7000}).show();
+}
+
+/* ---------- Logos dos canais ----------
+   Coloque os arquivos oficiais ao lado deste HTML, com estes nomes, ou envie em Parâmetros.
+   Sem logo, a tela mostra o nome do canal. */
+const LOGO=['logo-ifood','logo-rappi'], LKEY=KEY+'-logos', logo=['',''];
+const chTag=c=>logo[c]?`<img class="lg" src="${esc(logo[c])}" alt="${CH[c]}" title="${CH[c]}">`:`<span class="text-nowrap c${c}"><span class="dot"></span>${CH[c]}</span>`;
+const paintLogos=()=>{$$('[data-cht]').forEach(e=>e.innerHTML=chTag(+e.dataset.cht));if($('#tb').children.length)$$('#th .chh').forEach((e,c)=>e.firstElementChild.outerHTML=chTag(c))};
+const tryLogo=src=>new Promise(k=>{const m=new Image();m.onload=()=>k(true);m.onerror=()=>k(false);m.src=src});
+async function loadLogos(){let sv=[];try{sv=JSON.parse(localStorage.getItem(LKEY)||'[]')}catch(e){}
+  await Promise.all([0,1].map(async c=>{for(const u of [sv[c],LOGO[c]+'.svg',LOGO[c]+'.png'])if(u&&await tryLogo(u)){logo[c]=u;break}}));paintLogos()}
+document.addEventListener('change',e=>{const c=e.target.dataset.lg,f=e.target.files?.[0];if(c===undefined||!f)return;const rd=new FileReader();
+  rd.onload=async()=>{if(!await tryLogo(rd.result))return toast('Esse arquivo não abriu como imagem. Use SVG, PNG, WebP ou JPG.');logo[c]=rd.result;paintLogos();
+    try{localStorage.setItem(LKEY,JSON.stringify(logo.map(u=>u.startsWith('data:')?u:'')));toast(`Logo do ${CH[c]} aplicado.`)}catch(x){toast('Logo aplicado só até fechar a página: o arquivo é grande demais para guardar.')}};
+  rd.readAsDataURL(f)});
+
+/* ---------- Situação por canal ---------- */
+const SL={on:['ativos','var(--ok)'],fr:['liberados','#bcdcf3'],lk:['bloqueados','#8e9baa'],nc:['sem custo','#c9d1da']};
+$('#chs').innerHTML=CH.map((n,c)=>`<div class="ch c${c}"><header><h2 data-cht="${c}"></h2><span class="mute small" id="fe${c}"></span></header><div class="bar" id="ba${c}">${Object.keys(SL).map(k=>`<i class="${k}"></i>`).join('')}</div><div class="kp">${Object.keys(SL).map(k=>`<button data-kp="${c}${k}"><span class="sq" style="background:${SL[k][1]}"></span><b></b>${SL[k][0]}</button>`).join('')}</div></div>`).join('');
+$('#chs').addEventListener('click',e=>{const b=e.target.closest('[data-kp]');if(!b)return;V.ch=+b.dataset.kp[0];V.tab=b.dataset.kp.slice(1);V.node='all';query();renderTree()});
+function patchTop(){
+  CH.forEach((_,c)=>{const a=agg.all[c];$('#fe'+c).textContent=`taxa ${f2(par.fee[c])}%, ${par.base==='c'?'markup':'margem'} mínimo ${f2(par.min)}%`.replace('margem mínimo','margem mínima');
+    Object.keys(SL).forEach(k=>{$(`#ba${c} .${k}`).style.width=a[k]/N*100+'%';$(`[data-kp="${c}${k}"] b`).textContent=fi(a[k])})});
+  let n=0;for(let c=0;c<2;c++)for(let i=0;i<N;i++)if(dirty(i,c))n++;
+  $('#bSave').textContent=n?`Salvar ${plu(n,'alteração','alterações')}`:'Tudo salvo';$('#bSave').disabled=$('#discard').disabled=!n;
+  $('#undo').disabled=!undo.length;$('#redo').disabled=!redo.length;pendN=n;
+}
+let pendN=0;
+
+/* ---------- Árvore ---------- */
+const ICO={'Apresentação':'easel','Artes & Pintura':'palette','Automação Comercial':'upc-scan','Canetas Luxo':'pen','Cartuchos & Toners':'droplet','Coffee Break':'cup-hot','CopyPrint':'copy','Cuidados Pessoais':'heart-pulse','Eletrônicos':'headphones','Elétrica & Manutenção':'plug','Embalagens':'box-seam','Envelopes, Etiquetas & Formulários':'envelope','Equipamentos para Rede':'router','Escolar':'backpack','Escrita & Corretivos':'pencil','Gamers':'controller','Impressoras & Multifuncionais':'printer','Informática':'pc-display','Limpeza':'bucket','Mídias & Drives':'usb-drive','Móveis & Equipamentos':'lamp','Notebooks, Tablets & PCs':'laptop','Organização':'archive','Papéis':'file-earmark-text','Smart Home':'house-gear','Smartphones & Telefonia':'phone','Softwares':'disc','Suprimentos para Escritório':'paperclip'};
+let tf='all',tQ='';const shut=new Set(),PMAX=150; // shut: nós fechados à mão durante uma busca
+const mark=t=>{const n=norm(t),p=tQ&&n.length===t.length?n.indexOf(tQ):-1;return p<0?esc(t):esc(t.slice(0,p))+'<mark>'+esc(t.slice(p,p+tQ.length))+'</mark>'+esc(t.slice(p+tQ.length))};
+const isOpen=(k,forced)=>forced?!shut.has(k):open.has(k);
+function nodeRow(k,lv,op){
+  const pi=lv===2?+k.slice(1):-1,nm=pi>=0?full(pi):nodeName(k);
+  const pic=lv===2?`<span class="ico">${img(pi)}</span>`:lv===1?'':`<span class="ico"><i class="bi bi-${lv<0?'shop':ICO[nm]||'grid'}"></i></span>`;
+  return `<div class="nd tr-g ${lv<0?'all':'l'+lv}" data-k="${k}" ${lv<0?'':`role="treeitem" aria-level="${lv+1}"`} ${lv===0||lv===1?`aria-expanded="${op}"`:''}><div class="nm">${lv===0||lv===1?`<button class="tg ${op?'op':''}" tabindex="-1" aria-label="${op?'Recolher':'Expandir'} ${esc(nm)}"><i class="bi bi-chevron-right"></i></button>`:''}<button class="lb" title="${esc(nm)}">${pic}<span><span class="tx">${lv<0?'Todos os produtos':mark(nm)}</span>${lv<2?'<span class="su"></span>':''}</span></button><button class="more" tabindex="-1" aria-haspopup="menu" aria-label="Ações de ${esc(nm)}"><i class="bi bi-three-dots"></i></button></div>${CH.map((c,x)=>`<label class="ck"><input class="form-check-input" type="checkbox" data-c="${x}" aria-label="Vender ${esc(nm)} no ${c}"><button type="button" class="lkb" aria-label="Bloqueado no ${c}"><i class="bi bi-lock-fill"></i></button>${lv<2?'<span class="cov"><b></b></span>':''}</label>`).join('')}</div>`}
+const passP=i=>tf==='all'||[0,1].some(c=>tf==='on'?S[c].on[i]:['lk','nc'].includes(status(i,c)));
+const passN=k=>tf==='all'||agg[k].some(a=>tf==='on'?a.on:a.lk+a.nc);
+function renderTree(){
+  tQ=norm($('#tq').value.trim());const deep=tQ.length>=3;let h='',shown=0,cutN=0;
+  $('#tall').innerHTML=nodeRow('all',-1);
+  DEP.forEach((dn,d)=>{const dk='d'+d;if(!passN(dk))return;const dm=!tQ||norm(dn).includes(tQ);let inner='',hits=0;
+    if(!tQ&&!open.has(dk)){h+=`<div class="grp">${nodeRow(dk,0,false)}</div>`;return}
+    for(const l of linOf[d]){const lk='l'+l;if(!passN(lk))continue;const lm=norm(LIN[l][0]).includes(tQ);
+      let ps=deep&&!lm&&!dm?byLin[l].filter(i=>HAY[i].includes(tQ)&&passP(i)):null;const force=!!ps?.length;
+      if(!dm&&!lm&&!force)continue;hits++;
+      const lo=isOpen(lk,force);let pr='';
+      if(lo){const all=ps?.length?ps:byLin[l].filter(passP);const vis=force?all.slice(0,Math.max(0,PMAX-shown)):all;if(force)shown+=vis.length;cutN+=all.length-vis.length;pr=vis.map(i=>nodeRow('p'+i,2)).join('')}
+      if(force&&lo&&!pr)continue;
+      inner+=nodeRow(lk,1,lo)+(pr?`<div class="kids" role="group">${pr}</div>`:'')}
+    if(!dm&&!hits)return;if(!dm&&!inner)return;
+    const op=isOpen(dk,!!tQ&&!dm);h+=`<div class="grp ${op?'o':''}">${nodeRow(dk,0,op)}${op&&inner?`<div class="kids" role="group">${inner}</div>`:''}</div>`});
+  if(cutN)h+=`<div class="tmsg">Mais ${plu(cutN,'produto encontrado','produtos encontrados')}. Digite mais letras para refinar.</div>`;
+  $('#tree').innerHTML=h||`<div class="empty">${tQ?'Nada encontrado com essa busca.':tf==='on'?'Nenhum produto ativo ainda. Marque um departamento, linha ou produto para começar.':'Nenhum item bloqueado.'}${tf!=='all'&&tQ?'<br>O filtro da árvore também está ligado.':''}</div>`;patchTree();
+}
+function patchTree(){
+  for(const el of $$('#side .nd')){const k=el.dataset.k;el.classList.toggle('cur',k===V.node||k==='p'+cur);
+    const pi=k[0]==='p'?+k.slice(1):-1,su=el.querySelector('.su');let bl=0,t;
+    $$('.ck',el).forEach((ck,c)=>{const cb=ck.firstElementChild,lb=ck.children[1];let no;
+      if(pi>=0){const s=status(pi,c);cb.checked=s==='on';no=s==='lk'||s==='nc';lb.title=s==='nc'?'Sem custo cadastrado':`Mkup ${no?pc(mkup(pi,c)):''} no ${CH[c]}. Clique para ajustar o preço.`;ck.title=''}
+      else{const a=agg[k][c],fr=a.on+a.fr;cb.checked=a.on>0&&!a.fr;cb.indeterminate=a.on>0&&a.fr>0;no=!fr;ck.querySelector('b').style.width=(fr?a.on/fr*100:0)+'%';ck.title=no?'':`${fi(a.on)} de ${fi(fr)} liberados à venda no ${CH[c]}`;lb.title='Tudo bloqueado neste nível. Clique para ver.';bl=Math.max(bl,a.lk+a.nc)}
+      cb.disabled=no;ck.classList.toggle('no',no)});
+    if(pi<0){t=plu(items(k).length,'produto','produtos')+(bl?`, ${plu(bl,'bloqueado','bloqueados')}`:'');
+    if(su.textContent!==t)su.textContent=t}
+  }
+}
+/* Abre os pais do nó e o traz para a área visível */
+function reveal(k){const up=k[0]==='l'?['d'+LIN[+k.slice(1)][1]]:k[0]==='p'?['l'+P[+k.slice(1)][LN],'d'+LIN[P[+k.slice(1)][LN]][1]]:[];if(up.some(x=>!open.has(x))){up.forEach(x=>open.add(x));renderTree()}$(`#tree [data-k="${k}"]`)?.scrollIntoView({block:'nearest'})}
+function goNode(k){cur=-1;V.node=k;V.page=0;query();if(!tQ)reveal(k);patchTree()}
+const showLk=k=>{V.tab=agg[k].some(a=>a.lk)?'lk':'nc';V.ch=-1;goNode(k)};
+function toggle(k){const el=$(`#tree [data-k="${k}"]`),was=el?.getAttribute('aria-expanded')==='true';was?(open.delete(k),shut.add(k)):(open.add(k),shut.delete(k));renderTree();$(`#tree [data-k="${k}"] .lb`)?.focus({preventScroll:true})}
+$('#side').addEventListener('click',e=>{
+  const el=e.target.closest('.nd');if(!el)return;const k=el.dataset.k;
+  if(e.target.closest('.more')){e.stopPropagation();return openMenu(k,e.target.closest('.more'))}
+  if(e.target.closest('.tg'))return toggle(k);
+  if(e.target.closest('.lkb')){e.preventDefault();if(k[0]==='p')return locate(+k.slice(1));return showLk(k)}
+  if(e.target.closest('.lb')){if(k[0]==='p')return locate(+k.slice(1));
+    if(k===V.node&&k!=='all')return toggle(k);if(k!=='all'&&el.getAttribute('aria-expanded')==='false')toggle(k);goNode(k)}
+});
+$('#side').addEventListener('change',e=>{const c=e.target.dataset.c;if(c===undefined)return;const k=e.target.closest('.nd').dataset.k,x=k[0]!=='p'&&agg[k][c],on=k[0]==='p'?e.target.checked:x.fr>0;setMany(items(k),[+c],on,nodeName(k));patchTree()});
+$('#tree').addEventListener('keydown',e=>{const el=e.target.closest('.nd');if(!el||!e.target.matches('.lb'))return;const k=el.dataset.k,ns=$$('#tree .nd'),n=ns.indexOf(el),ex=el.getAttribute('aria-expanded'),go=x=>x?.querySelector('.lb').focus();
+  const f={ArrowDown:()=>go(ns[n+1]),ArrowUp:()=>go(ns[n-1]),Home:()=>go(ns[0]),End:()=>go(ns.at(-1)),
+    ArrowRight:()=>ex==='false'?toggle(k):ex&&go(ns[n+1]),ArrowLeft:()=>ex==='true'?toggle(k):go(el.closest('.kids')?.previousElementSibling),
+    ' ':()=>$$('input',el).find(x=>!x.disabled)?.focus()}[e.key];if(f){e.preventDefault();f()}});
+let tt;$('#tq').addEventListener('input',()=>{clearTimeout(tt);tt=setTimeout(()=>{shut.clear();renderTree();$('#tree').scrollTop=0},150)});
+$('#seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;tf=b.dataset.f;$$('#seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderTree()};
+$('#collapse').addEventListener('click',()=>{open.clear();$('#tq').value='';shut.clear();renderTree();$('#tree').scrollTop=0});
+
+/* Menu de ações do nó */
+let mBtn=null;const menu=$('#menu');
+function closeMenu(f){if(menu.hidden)return;menu.hidden=true;mBtn?.classList.remove('act');if(f)mBtn?.focus();mBtn=null}
+function openMenu(k,btn){const again=btn===mBtn;closeMenu();if(again)return;
+  const ids=items(k),n=s=>ids.reduce((t,i)=>t+(status(i,0)===s)+(status(i,1)===s),0),fr=n('fr'),on=n('on'),lk=n('lk'),prod=k[0]==='p';
+  const it=(a,ic,t,dis)=>`<button class="dropdown-item" role="menuitem" data-m="${a}" ${dis?'disabled':''}><i class="bi bi-${ic}"></i>${t}</button>`;
+  menu.innerHTML=`<h6 class="text-truncate" style="max-width:290px">${esc(k==='all'?'Todos os produtos':nodeName(k))}</h6>`+it('on','check2-square','Ativar liberados nos dois canais',!fr)+it('off','square','Desativar nos dois canais',!on)+it('min','tag',`Subir ${prod?'preço':'bloqueados'} ao mínimo e ativar`,!lk)+'<hr class="dropdown-divider">'+(prod?it('det','table','Mostrar na grade'):it('lk','lock','Ver bloqueados na grade',!lk&&!n('nc'))+it('sel','ui-checks','Selecionar tudo na grade'));
+  menu.dataset.k=k;menu.hidden=false;mBtn=btn;btn.classList.add('act');const b=btn.getBoundingClientRect(),h=menu.offsetHeight,w=menu.offsetWidth;
+  menu.style.left=Math.max(8,Math.min(b.left,innerWidth-w-8))+'px';menu.style.top=(b.bottom+h+8>innerHeight?Math.max(8,b.top-h-4):b.bottom+4)+'px';menu.querySelector('button:not(:disabled)')?.focus()}
+menu.addEventListener('click',e=>{const a=e.target.closest('[data-m]')?.dataset.m;if(!a)return;const k=menu.dataset.k,ids=items(k);closeMenu();
+  if(a==='on')setMany(ids,[0,1],true,nodeName(k));if(a==='off')setMany(ids,[0,1],false,nodeName(k));
+  if(a==='min'){const chg=[];for(const i of ids)for(let c=0;c<2;c++)if(status(i,c)==='lk'){const p=priceFor(i,c);if(p)chg.push({i,c,pr:p,on:1})}commit(chg,`${nodeName(k)}: ${plu(chg.length,'preço subiu ao mínimo e foi ativado','preços subiram ao mínimo e foram ativados')}`)}
+  if(a==='det')locate(+k.slice(1));if(a==='lk')showLk(k)
+  if(a==='sel'){sel.clear();ids.forEach(i=>sel.add(i));V.tab='all';goNode(k)}});
+menu.addEventListener('keydown',e=>{const b=$$('button:not(:disabled)',menu),n=b.indexOf(document.activeElement);if(e.key==='Escape'){e.stopPropagation();closeMenu(true)}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();b[(n+(e.key==='ArrowDown'?1:-1)+b.length)%b.length].focus()}});
+document.addEventListener('click',e=>{if(!menu.contains(e.target))closeMenu()});$('#tree').addEventListener('scroll',()=>closeMenu());
+
+/* Largura e visibilidade do painel */
+const LAY=KEY+'-painel',setW=w=>{w=Math.round(Math.max(320,Math.min(640,w)));document.body.style.setProperty('--sw',w+'px');return w};
+const keepW=()=>{try{localStorage.setItem(LAY,$('#side').offsetWidth)}catch(e){}};
+try{const w=+localStorage.getItem(LAY);if(w)setW(w)}catch(e){}
+const grip=$('#grip');grip.onpointerdown=e=>{e.preventDefault();grip.setPointerCapture(e.pointerId);grip.classList.add('go');grip.onpointermove=m=>setW(m.clientX);grip.onpointerup=grip.onpointercancel=()=>{grip.onpointermove=null;grip.classList.remove('go');keepW()}};
+grip.onkeydown=e=>{const d={ArrowLeft:-20,ArrowRight:20}[e.key];if(d){e.preventDefault();setW($('#side').offsetWidth+d);keepW()}};
+$('#bSide').onclick=()=>innerWidth<992?bootstrap.Offcanvas.getOrCreateInstance('#side').toggle():document.body.classList.toggle('noside');
+
+/* ---------- Consulta e grade ---------- */
+const TN={on:'Ativos',fr:'Liberados',lk:'Bloqueados',nc:'Sem custo',pd:'Alterações não salvas'};
+const inTab=(i,t)=>t==='all'||[0,1].some(c=>(V.ch<0||V.ch===c)&&(t==='pd'?dirty(i,c):status(i,c)===t));
+let base=[];
+function sortVal(i){const s=V.sort;return s==='f'?FAB[P[i][FB]]:s==='m'?(P[i][CU]>0?P[i][PV]/P[i][CU]:-1):s===10||s===11?(mkup(i,s-10)??-1e9):P[i][s]}
+function query(keep){
+  const t=norm(V.q).split(/\s+/).filter(Boolean);
+  base=items(V.node).filter(i=>(V.fab<0||P[i][FB]===V.fab)&&t.every(w=>HAY[i].includes(w)));
+  list=base.filter(i=>inTab(i,V.tab));
+  const K=new Map(list.map(i=>[i,sortVal(i)]));
+  list.sort((a,b)=>{const x=K.get(a),y=K.get(b);return (typeof x==='string'?x.localeCompare(y,'pt-BR'):x-y)*V.dir||a-b});
+  if(!keep)V.page=0;renderGrid();
+}
+const sortB=(k,t)=>`<button data-s="${k}">${t}${V.sort===k?` <i class="bi bi-caret-${V.dir>0?'up':'down'}-fill"></i>`:''}</button>`;
+function img(i){return `<img src="${IMG(P[i][ID])}" loading="lazy" alt="">`}
+function tags(i){const s=ST[P[i][SS]];return (s.includes('Internet')?'':' <span class="tag">Fora da internet</span>')+(s.includes('Controlado')?' <span class="tag">Controlado</span>':'')+(s.includes('Validade')?' <span class="tag">Validade</span>':'')+(s.includes('Pendente')?' <span class="tag">Pendente de validação</span>':'')}
+const full=i=>`${P[i][ID]}, ${P[i][NM]}, ${FAB[P[i][FB]]}, ${P[i][EMB]}`;
+const swH=(i,c)=>`<div class="form-switch"><input class="form-check-input sw${c}" type="checkbox" role="switch" data-sw="${c}" data-i="${i}" aria-label="Vender ${P[i][ID]} no ${CH[c]}"><span class="lki li${c}"></span></div>`;
+const prH=(i,c)=>`<input class="form-control pr ms-auto pr${c}" inputmode="decimal" autocomplete="off" data-p="${c}" data-i="${i}" aria-label="Preço no ${CH[c]} do ${P[i][ID]}"><div class="sb sb${c}"></div>`;
+function renderGrid(){
+  const pages=Math.max(1,Math.ceil(list.length/V.ps));V.page=Math.min(V.page,pages-1);const a=V.page*V.ps,vis=list.slice(a,a+V.ps);
+  $('#th').innerHTML=`<tr><th colspan="6"></th>${CH.map((n,c)=>`<th colspan="3" class="b chh c${c}">${chTag(c)} <span class="mute fw-normal">taxa ${f2(par.fee[c])}%</span></th>`).join('')}</tr>
+  <tr><th style="width:2rem"><input class="form-check-input" type="checkbox" id="selPg" aria-label="Selecionar página"></th><th></th><th>${sortB(ID,'Código')}, ${sortB(NM,'descrição')}, ${sortB('f','marca')}</th><th class="num">${sortB(CU,'Custo')}</th><th class="num">${sortB(PV,'Preço loja')}</th><th class="num">${sortB('m','Mkup loja')}</th>${[0,1].map(c=>`<th class="b text-center">Vender</th><th class="num">Preço no canal</th><th class="num">${sortB(10+c,'Mkup final')}</th>`).join('')}</tr>`;
+  $('#tb').innerHTML=vis.map(i=>{const p=P[i],m=p[CU]>0?calc(p[CU],p[PV],0,par.base):null;
+    return `<tr data-i="${i}"><td><input class="form-check-input rs" type="checkbox" aria-label="Selecionar ${p[ID]}"></td><td><span class="ph">${img(i)}</span></td><td class="pn">${esc(full(i))}${tags(i)}</td><td class="num">${p[CU]>0?f2(p[CU]):'<span class="mute">sem custo</span>'}</td><td class="num">${f2(p[PV])}</td><td class="num mute">${m===null?'':pc(m)}</td>${[0,1].map(c=>`<td class="b td${c}">${swH(i,c)}</td><td class="num">${prH(i,c)}</td><td class="num"><div class="mk mk${c}"></div></td>`).join('')}</tr>`}).join('');
+  $('#empty').hidden=!!list.length;$('#info').textContent=list.length?`${fi(a+1)} a ${fi(a+vis.length)} de ${plu(list.length,'produto','produtos')}`:'0 produtos';
+  $('#pg').textContent=`${V.page+1} de ${fi(pages)}`;$('#pv').disabled=!V.page;$('#nx').disabled=V.page>=pages-1;$('#gw').scrollTop=0;
+  const cr=[['all','Todos os departamentos']];if(V.node[0]==='d')cr.push([V.node,nodeName(V.node)]);if(V.node[0]==='l')cr.push(['d'+LIN[+V.node.slice(1)][1],DEP[LIN[+V.node.slice(1)][1]]],[V.node,nodeName(V.node)]);
+  $('#crumb').innerHTML=cr.map((x,n)=>n<cr.length-1?`<button data-n="${x[0]}">${esc(x[1])}</button><span class="mute fw-normal">/</span>`:`<span>${esc(x[1])}</span>`).join('')+(V.tab==='all'?'':`<button class="fchip" data-x title="Remover este filtro">${TN[V.tab]}${V.ch<0?'':' no '+CH[V.ch]} <i class="bi bi-x-lg"></i></button>`);
+  $('#fab').value=V.fab;$('#q').value!==V.q&&($('#q').value=V.q);$('#clr').hidden=!(V.q||V.fab>=0||V.ch>=0||V.tab!=='all');
+  patchGrid();
+}
+/* Atualiza a linha sem recriá-la: preserva foco, clique em andamento e digitação */
+function patchCh(root,i,c,draft){
+  const sw=root.querySelector('.sw'+c),ip=root.querySelector('.pr'+c),mk=root.querySelector('.mk'+c),sb=root.querySelector('.sb'+c),li=root.querySelector('.li'+c),cost=P[i][CU]>0;
+  const p=draft??price(i,c),good=p>0&&ok(i,c,p),m=p>0?mkup(i,c,p):null,al=p!==P[i][PV],sg=cost?priceFor(i,c):null;
+  sw.disabled=!good;sw.checked=!!S[c].on[i]&&good;sw.title=good?'':!cost?'Sem custo cadastrado: não dá para calcular o mkup':`Mkup abaixo de ${f2(par.min)}%. Altere o preço no ${CH[c]} para liberar.`;
+  const lh=good?'':'<i class="bi bi-lock-fill"></i>';if(li._t!==lh){li.innerHTML=lh;li._t=lh}
+  if(draft===undefined&&ip!==document.activeElement||draft===undefined&&ip._f)ip.value=f2(p);ip._f=0;
+  ip.disabled=!cost;ip.classList.toggle('lock',!good&&cost);ip.classList.toggle('chg',al&&good);
+  const t=!cost?'':!good?(sg?`<button type="button" data-u="${c}" data-i="${i}" title="Menor preço que atinge ${f2(par.min)}%">usar ${f2(sg)}</button>`:'mínimo inviável'):al?`${p>P[i][PV]?'+':''}${f2((p/P[i][PV]-1)*100)}% <button type="button" class="rv" data-r="${c}" data-i="${i}" title="Voltar ao preço de loja (${f2(P[i][PV])})">desfazer</button>`:'';
+  if(sb._t!==t){sb.innerHTML=t;sb._t=t}
+  mk.className=`mk mk${c} ${good?'hi':'lo'}`;mk.innerHTML=m===null?'<span class="mute fw-normal">n/d</span>':`${pc(m)}<small>R$ ${f2(p*(1-par.fee[c]/100)-P[i][CU])}</small>`;
+  root.querySelector('.td'+c)?.classList.toggle('pend',dirty(i,c));
+}
+function patchGrid(){
+  for(const tr of $('#tb').children){const i=+tr.dataset.i;patchCh(tr,i,0);patchCh(tr,i,1);const s=sel.has(i);tr.classList.toggle('sel',s);tr.classList.toggle('hit',i===cur);tr.querySelector('.rs').checked=s}
+  const vis=$$('#tb tr').map(t=>+t.dataset.i),n=vis.filter(i=>sel.has(i)).length,sp=$('#selPg');if(sp){sp.checked=!!n&&n===vis.length;sp.indeterminate=n>0&&n<vis.length}
+  const out=list.filter(i=>!inTab(i,V.tab)).length;$('#stale').hidden=!out;$('#stale').textContent=`${plu(out,'item mudou','itens mudaram')} de situação. Atualizar lista`;
+  $('#bulk').hidden=!sel.size;$('#bn').textContent=plu(sel.size,'selecionado','selecionados');
+  const more=list.some(i=>!sel.has(i));$('#bAll').hidden=!more;$('#bAll').textContent=`Selecionar todos os ${fi(list.length)} da lista`;
+}
+function refresh(){recount();patchTop();patchTree();patchGrid();}
+
+/* ---------- Eventos comuns à grade e à ficha ---------- */
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.p===undefined)return;const v=num(t.value);t.classList.toggle('is-invalid',!(v>0));patchCh(t.closest('tr[data-i]'),+t.dataset.i,+t.dataset.p,v>0?Math.round(v*100)/100:0)});
+document.addEventListener('focusin',e=>{if(e.target.dataset?.p!==undefined)e.target.select()});
+document.addEventListener('change',e=>{const t=e.target,i=+t.dataset.i;
+  if(t.dataset.p!==undefined){const c=+t.dataset.p,v=Math.round(num(t.value)*100)/100;t.classList.remove('is-invalid');t._f=1;
+    if(!(v>0)){refresh();toast('Preço inválido. O valor anterior foi mantido.');return}
+    commit([{i,c,pr:v}],`${P[i][ID]}: preço no ${CH[c]} para R$ ${f2(v)}`,true);t.value=f2(price(i,c))}
+  else if(t.dataset.sw!==undefined){const c=+t.dataset.sw;commit([{i,c,on:t.checked?1:0}],`${P[i][ID]} ${t.checked?'ativado':'desativado'} no ${CH[c]}`,true)}
+});
+document.addEventListener('click',e=>{
+  const u=e.target.closest('[data-u]'),r=e.target.closest('[data-r]');
+  if(u){const i=+u.dataset.i,c=+u.dataset.u,v=priceFor(i,c);commit([{i,c,pr:v}],`${P[i][ID]}: preço no ${CH[c]} para R$ ${f2(v)}`,true)}
+  if(r){const i=+r.dataset.i,c=+r.dataset.r;commit([{i,c,pr:0}],`${P[i][ID]}: preço de loja no ${CH[c]}`,true)}
+});
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'){const i=document.createElement('i');i.className='bi bi-image';t.replaceWith(i)}},true);
+document.addEventListener('keydown',e=>{
+  const t=e.target;
+  if(t.dataset?.p!==undefined){
+    if(e.key==='Escape'){e.stopPropagation();t.value=f2(price(+t.dataset.i,+t.dataset.p));t.classList.remove('is-invalid');refresh();t.select()}
+    if(['Enter','ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();const tr=t.closest('tr'),nx=tr&&(e.key==='ArrowUp'?tr.previousElementSibling:tr.nextElementSibling);t.blur();nx?.querySelector('.pr'+t.dataset.p)?.focus()}
+    return}
+  if(t.matches('input:not([type=checkbox]),select,textarea')||$('.modal.show'))return;
+  if(e.key==='/'){e.preventDefault();$('#q').focus()}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?doRedo():doUndo()}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();doRedo()}
+});
+$('#undo').onclick=doUndo;$('#redo').onclick=doRedo;
+
+/* ---------- Filtros, ordenação, paginação, seleção ---------- */
+$('#fab').innerHTML='<option value="-1">Todos os fabricantes</option>'+FAB.map((f,i)=>[f,i]).sort((a,b)=>a[0].localeCompare(b[0],'pt-BR')).map(f=>`<option value="${f[1]}">${esc(f[0])}</option>`).join('');
+let tm;$('#q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{V.q=e.target.value;query()},180)});
+$('#fab').onchange=e=>{V.fab=+e.target.value;query()};
+const clear=()=>{Object.assign(V,{q:'',fab:-1,ch:-1,tab:'all'});query()};$('#clr').onclick=clear;$('#clr2').onclick=()=>{V.node='all';clear();patchTree()};
+
+$('#crumb').onclick=e=>{if(e.target.closest('[data-x]')){V.tab='all';V.ch=-1;query();return}if(e.target.dataset.n)goNode(e.target.dataset.n)};
+$('#stale').onclick=()=>query(true);
+$('#th').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=isNaN(b.dataset.s)?b.dataset.s:+b.dataset.s;V.dir=V.sort===k?-V.dir:1;V.sort=k;query()};
+$('#th').onchange=e=>{if(e.target.id==='selPg'){$$('#tb tr').forEach(t=>e.target.checked?sel.add(+t.dataset.i):sel.delete(+t.dataset.i));patchGrid()}};
+let last=-1;$('#tb').addEventListener('click',e=>{if(!e.target.matches('.rs'))return;const rows=$$('#tb tr'),n=rows.indexOf(e.target.closest('tr')),on=e.target.checked,a=e.shiftKey&&last>=0?Math.min(last,n):n,b=e.shiftKey&&last>=0?Math.max(last,n):n;for(let x=a;x<=b&&x<rows.length;x++)on?sel.add(+rows[x].dataset.i):sel.delete(+rows[x].dataset.i);last=n;patchGrid()});
+$('#ps').onchange=e=>{V.ps=+e.target.value;V.page=0;renderGrid()};$('#pv').onclick=()=>{V.page--;renderGrid()};$('#nx').onclick=()=>{V.page++;renderGrid()};
+$('#bAll').onclick=()=>{list.forEach(i=>sel.add(i));patchGrid()};$('#bClr').onclick=()=>{sel.clear();patchGrid()};
+$('#bulk').addEventListener('click',e=>{const k=e.target.closest('[data-bk]')?.dataset.bk;if(k)setMany([...sel],k.at(-1)==='2'?[0,1]:[+k.at(-1)],k.startsWith('on'),'Seleção')});
+
+/* ---------- Alterar preços em massa ---------- */
+const mPr=new bootstrap.Modal('#mPr');
+function planPrice(){
+  const cs=$('#rc').value==='2'?[0,1]:[+$('#rc').value],m=$('#rm').value,v=num($('#rv').value),act=$('#ra').checked,chg=[];let free=0,still=0,nc=0;
+  if((m==='pct'||m==='alvo')&&isNaN(v))return null;
+  for(const i of sel)for(const c of cs){const st=status(i,c);if(st==='nc'){nc++;continue}
+    let p=price(i,c);if(m==='min'){if(st!=='lk')continue;p=priceFor(i,c)}else if(m==='alvo')p=priceFor(i,c,v);else if(m==='pct')p=Math.round(P[i][PV]*(100+v))/100;else p=P[i][PV];
+    if(!(p>0)){still++;continue}
+    const g=ok(i,c,p);g?free++:still++;const x={i,c,pr:p===P[i][PV]?0:p};if(act&&g)x.on=1;if(x.pr!==S[c].pr[i]||x.on&&!S[c].on[i])chg.push(x)}
+  return {chg,free,still,nc};
+}
+function prevPrice(){const m=$('#rm').value;$('#rvw').hidden=!(m==='pct'||m==='alvo');const r=planPrice();$('#rgo').disabled=!r||!r.chg.length;
+  $('#rp').innerHTML=!r?'Informe um percentual válido.':r.chg.length?`<b>${plu(r.chg.length,'preço de canal muda','preços de canal mudam')}.</b> ${fi(r.free)} ${r.free===1?'fica liberado':'ficam liberados'}${r.still?`, ${fi(r.still)} ${r.still===1?'continua':'continuam'} abaixo de ${f2(par.min)}%`:''}.${r.nc?` ${fi(r.nc)} sem custo ${r.nc===1?'ficou':'ficaram'} de fora.`:''}`:'Nenhum preço muda com essa regra.'}
+$('#bPrice').onclick=()=>{$('#prT').textContent=`Alterar preços de ${plu(sel.size,'produto','produtos')}`;prevPrice();mPr.show()};
+$('#fPr').addEventListener('input',prevPrice);
+$('#fPr').addEventListener('submit',e=>{e.preventDefault();const r=planPrice();if(!r?.chg.length)return;mPr.hide();commit(r.chg,`${plu(r.chg.length,'preço de canal alterado','preços de canal alterados')} em massa`)});
+
+/* ---------- Localizar produto na grade ---------- */
+function locate(i){
+  V.node='l'+P[i][LN];Object.assign(V,{q:'',fab:-1,ch:-1,tab:'all'});cur=i;query();V.page=Math.floor(list.indexOf(i)/V.ps);renderGrid();patchTree();
+  bootstrap.Offcanvas.getInstance('#side')?.hide();
+  const tr=$(`#tb tr[data-i="${i}"]`),c=[0,1].find(c=>status(i,c)==='lk');tr.scrollIntoView({block:'center'});if(c!==undefined)tr.querySelector('.pr'+c).focus({preventScroll:true})}
+
+/* ---------- Parâmetros ---------- */
+const mPar=new bootstrap.Modal('#mPar');
+const readPar=()=>({fee:[num($('#p0').value),num($('#p1').value)],min:num($('#pm').value),base:$('#pb').value,arr:$('#pa').value});
+const goodPar=x=>[...x.fee,x.min].every(v=>v>=0&&v<100);
+function impact(){const x=readPar();if(!goodPar(x)){$('#pImp').textContent='Informe percentuais entre 0 e 100.';return}
+  const o=par;par=x;const n=[0,1].map(c=>{let b=0,d=0;for(let i=0;i<N;i++)if(P[i][CU]>0&&!ok(i,c)){b++;if(S[c].on[i])d++}return[b,d]});par=o;
+  $('#pImp').innerHTML=`Com esses valores: <b>${fi(n[0][0])}</b> bloqueados no iFood e <b>${fi(n[1][0])}</b> no Rappi.${n[0][1]+n[1][1]?` ${plu(n[0][1]+n[1][1],'item ativo será desativado','itens ativos serão desativados')}.`:''}`}
+$('#bPar').onclick=()=>{$('#p0').value=f2(par.fee[0]);$('#p1').value=f2(par.fee[1]);$('#pm').value=f2(par.min);$('#pb').value=par.base;$('#pa').value=par.arr;impact();mPar.show()};
+$('#fPar').addEventListener('input',impact);
+$('#fPar').addEventListener('submit',e=>{e.preventDefault();const x=readPar();if(!goodPar(x))return;par=x;mPar.hide();const off=[];for(let c=0;c<2;c++)for(let i=0;i<N;i++)if(S[c].on[i]&&!ok(i,c))off.push({i,c,on:0});
+  addLog(`Parâmetros: iFood ${f2(par.fee[0])}%, Rappi ${f2(par.fee[1])}%, mínimo ${f2(par.min)}%`);store(true);
+  if(off.length)commit(off,`Parâmetros aplicados: ${plu(off.length,'item desativado','itens desativados')}`,true);query(true);refresh();toast(off.length?`Parâmetros aplicados. ${plu(off.length,'item ativo foi desativado','itens ativos foram desativados')} por ficar abaixo do mínimo.`:'Parâmetros aplicados.')});
+
+/* ---------- Salvar, descartar, histórico, exportar ---------- */
+const mSv=new bootstrap.Modal('#mSv'),mDs=new bootstrap.Modal('#mDs');
+const diffs=()=>{const r=[];for(let i=0;i<N;i++)for(let c=0;c<2;c++)if(dirty(i,c))r.push([i,c]);return r};
+$('#bSave').onclick=()=>{const d=diffs(),a=d.filter(([i,c])=>S[c].on[i]&&!SV[c].on[i]).length,b=d.filter(([i,c])=>!S[c].on[i]&&SV[c].on[i]).length,p=d.filter(([i,c])=>S[c].pr[i]!==SV[c].pr[i]).length;
+  $('#svS').textContent=`${plu(a,'ativação','ativações')}, ${plu(b,'desativação','desativações')} e ${plu(p,'preço alterado','preços alterados')}.`;
+  $('#saveList').innerHTML=`<table class="table table-sm align-middle mb-0"><thead><tr><th>Produto</th><th>Canal</th><th>Situação</th><th class="text-end">Preço</th><th class="text-end">Mkup final</th></tr></thead><tbody>${d.slice(0,200).map(([i,c])=>{const o=SV[c].pr[i]||P[i][PV],n=price(i,c),m=mkup(i,c);return `<tr><td>${P[i][ID]} ${esc(P[i][NM])}</td><td class="text-nowrap ">${chTag(c)}</td><td>${S[c].on[i]===SV[c].on[i]?(S[c].on[i]?'Ativo':'Inativo'):S[c].on[i]?'<b>Ativar</b>':'<b>Desativar</b>'}</td><td class="num">${o!==n?`<s class="mute">${f2(o)}</s> <b>${f2(n)}</b>`:f2(n)}</td><td class="num">${m===null?'n/d':pc(m)}</td></tr>`}).join('')}</tbody></table>${d.length>200?`<p class="mute mt-2 mb-0">Mostrando 200 de ${fi(d.length)}. <button class="btn btn-link p-0 align-baseline" id="svAll">Ver todas na grade</button></p>`:''}`;mSv.show();if($('#svAll'))$('#svAll').onclick=()=>{mSv.hide();clear();V.node='all';V.tab='pd';query();patchTree()}};
+/* Troque store() pelo POST da API: o objeto gravado já é o payload {canal:{código:[ativo,preço]}} */
+function store(parOnly){try{const o={par,log,ch:SV.map(s=>{const r={};for(let i=0;i<N;i++)if(s.on[i]||s.pr[i])r[P[i][ID]]=[s.on[i],s.pr[i]];return r})};localStorage.setItem(KEY,JSON.stringify(o));return true}catch(e){return false}}
+$('#svGo').onclick=()=>{const n=pendN;for(let c=0;c<2;c++){SV[c].on.set(S[c].on);SV[c].pr.set(S[c].pr)}addLog(`${plu(n,'alteração salva','alterações salvas')}`);const k=store();mSv.hide();refresh();toast(k?`${plu(n,'alteração salva','alterações salvas')} neste navegador.`:'Salvo só até fechar a página: o navegador bloqueou o armazenamento.')};
+$('#discard').onclick=()=>{$('#dsT').textContent=`${plu(pendN,'alteração não salva volta','alterações não salvas voltam')} ao último estado salvo.`;mDs.show()};
+$('#dsGo').onclick=()=>{mDs.hide();commit(diffs().map(([i,c])=>({i,c,on:SV[c].on[i],pr:SV[c].pr[i]})),'Alterações descartadas')};
+const hist=new bootstrap.Offcanvas('#hist');
+$('#bHist').onclick=()=>{$('#hb').innerHTML=log.length?log.map(l=>`<div class="py-2 border-bottom"><div>${esc(l[1])}</div><div class="small mute">${new Date(l[0]).toLocaleString('pt-BR')}</div></div>`).join(''):'<p class="mute">As alterações feitas aqui aparecem nesta lista.</p>';hist.show()};
+$('#csv').onclick=()=>{const q=s=>/[;"\n]/.test(s)?`"${String(s).replace(/"/g,'""')}"`:s,h=['Produto','Descricao','Embalagem','Fabricante','Departamento','Linha','Custo','Preco Loja'];CH.forEach(c=>h.push(`${c} Ativo`,`${c} Preco`,`${c} Mkup Final`));
+  const rows=list.map(i=>{const p=P[i],r=[p[ID],p[NM],p[EMB],FAB[p[FB]],DEP[LIN[p[LN]][1]],LIN[p[LN]][0],String(p[CU]).replace('.',','),f2(p[PV]).replace(/\./g,'')];[0,1].forEach(c=>{const m=mkup(i,c);r.push(S[c].on[i]?'S':'N',f2(price(i,c)).replace(/\./g,''),m===null?'':f2(Math.floor(m*100+1e-6)/100).replace(/\./g,''))});return r.map(q).join(';')});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[h.join(';'),...rows].join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='canais-de-venda.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast(`${plu(list.length,'produto exportado','produtos exportados')}.`)};
+addEventListener('beforeunload',e=>{if(pendN)e.preventDefault()});
+
+/* ---------- Início ---------- */
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){par={...par,...o.par};log=o.log||[];const ix=new Map(P.map((p,i)=>[p[ID],i]));o.ch.forEach((r,c)=>Object.entries(r).forEach(([id,v])=>{const i=ix.get(id);if(i===undefined)return;SV[c].on[i]=v[0];SV[c].pr[i]=v[1];S[c].pr[i]=v[1];S[c].on[i]=v[0]&&ok(i,c)?1:0}))}}catch(e){}
+recount();patchTop();renderTree();query();paintLogos();loadLogos();
+}
+</script>
+</body>
+</html>
